@@ -17,13 +17,30 @@ export type SetupInitResult = {
   sObjects: Array<{ [key: string]: typeSObjectSettingsMap }>;
 };
   
+// 🧩 Type definitions for metadata
+export type FieldMeta = {
+  fullName: string;
+  type?: string;
+  referenceTo?: string[];
+}
+
+export type RelatedSObject = {
+  [key: string]: {
+    count: number;
+    pickLeftFields?: boolean;
+    relatedSObjects?: RelatedSObject[];
+  };
+}
+
 export type typeSObjectSettingsMap = {
   count?: number;
   // language?: string;
   fieldsToExclude?: string[];
   fieldsToConsider?: { [key: string]: string[] | string };
   pickLeftFields?: boolean | string | undefined;
+  relatedSObjects?: Array<{ [key: string]: typeSObjectSettingsMap  }>;
 };
+
 
 // types for upsert.ts file
 export type TemplateAddResult = {
@@ -45,6 +62,7 @@ export type tempAddFlags = {
   alias?: string;
   sObjects?: string;
   templateName: string;
+  relatedSObjects?: string;
   // language?: string;
   count?: number;
   namespaceToExclude?: string;
@@ -71,6 +89,7 @@ export type flagObj = {
   fieldsToExclude?: string[];
   pickLeftFields?: boolean;
   fieldsToConsider?: string[];
+  relatedSObjects?: string[];
 };
 export type flagsForInit = {
   default?: boolean;
@@ -89,12 +108,19 @@ export type TemplateValidateResult = {
 };
 export namespace Types {
   export type Field = {
-    fullName: string | null | undefined;
+    fullName?: string | null | undefined;
+    name?: string | null | undefined;
+    type?: string;
+    referenceTo?: string[];
+    relationshipName?: string;
+    dependentPicklist?: boolean;   
+    controllerName?: string | null;
   };
 }
 export type sObjectMetaType = {
   nameField?: { label: string; type: string };
   fields?: Types.Field[];
+  fullName: string | null | undefined;
 };
 
 export type sObjectSchemaType = {
@@ -103,6 +129,8 @@ export type sObjectSchemaType = {
   count?: number;
   // language?: string;
   pickLeftFields?: boolean;
+  relatedSObjects?: Array<{ [key: string]: sObjectSchemaType }>;
+  relatedsobjects?: SObjectItem[];
 };
 export type fieldsToConsiderMap = {
   [key: string]: string[] | string;
@@ -186,6 +214,7 @@ export type SObjectConfig = {
   // language: string;
   count?: number;
   fields?: { [key: string]: Field };
+  relatedSObjects?: Array<{ [key: string]: SObjectConfig }>;
 };
 
 export type SObjectConfigFile = {
